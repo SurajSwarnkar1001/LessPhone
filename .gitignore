@@ -1,0 +1,40 @@
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Local machine & SDK configuration
+local.properties
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Signing & Secrets (NEVER commit these!)
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+*.pem
+*.p12
+.env
+.env.*
+
+# Logs & Profiler captures
+*.log
+captures/
+.navigation/
+output.json
+
+# Android Studio / Kotlin caches
+.kotlin/
+.externalNativeBuild/
+.cxx/
