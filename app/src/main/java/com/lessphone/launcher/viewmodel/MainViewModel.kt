@@ -69,6 +69,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val customLabels: StateFlow<Map<String, String>> = preferences.customLabelsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    val recentSearches: StateFlow<List<String>> = preferences.recentSearchesFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val appLimits: StateFlow<Map<String, AppLimitConfig>> = preferences.appLimitsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -354,6 +357,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun renameApp(packageName: String, customLabel: String?) {
         viewModelScope.launch {
             preferences.saveCustomLabel(packageName, customLabel)
+        }
+    }
+
+    fun addRecentSearch(query: String) {
+        viewModelScope.launch {
+            preferences.addRecentSearch(query)
+        }
+    }
+
+    fun removeRecentSearch(query: String) {
+        viewModelScope.launch {
+            preferences.removeRecentSearch(query)
+        }
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch {
+            preferences.clearRecentSearches()
         }
     }
 

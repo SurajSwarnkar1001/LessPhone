@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
                         val favouritesOrder by viewModel.favouritesOrder.collectAsState()
                         val hiddenApps by viewModel.hiddenApps.collectAsState()
                         val mindfulPauseApps by viewModel.mindfulPauseApps.collectAsState()
+                        val recentSearches by viewModel.recentSearches.collectAsState()
                         val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
 
                         AppDrawerScreen(
@@ -122,6 +123,7 @@ class MainActivity : ComponentActivity() {
                             favouritesOrder = favouritesOrder,
                             hiddenApps = hiddenApps,
                             mindfulPauseApps = mindfulPauseApps,
+                            recentSearches = recentSearches,
                             activeNotificationPackages = activeNotifications,
                             settings = settings,
                             autoFocusSearch = autoFocusSearch,
@@ -135,6 +137,9 @@ class MainActivity : ComponentActivity() {
                             onToggleHidden = { viewModel.toggleHidden(it) },
                             onToggleMindfulPause = { viewModel.toggleMindfulPauseApp(it) },
                             onRenameApp = { pkg, label -> viewModel.renameApp(pkg, label) },
+                            onSaveRecentSearch = { viewModel.addRecentSearch(it) },
+                            onRemoveRecentSearch = { viewModel.removeRecentSearch(it) },
+                            onClearRecentSearches = { viewModel.clearRecentSearches() },
                             onOpenAppInfo = { viewModel.appRepository.openAppInfo(it) },
                             onUninstallApp = { viewModel.appRepository.requestUninstall(it) }
                         )

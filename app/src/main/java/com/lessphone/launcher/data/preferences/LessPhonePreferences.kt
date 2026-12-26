@@ -51,6 +51,7 @@ class LessPhonePreferences(private val context: Context) {
         val STRICT_FOCUS_MODE = booleanPreferencesKey("strict_focus_mode")
         val MINDFUL_PAUSE_APPS = stringSetPreferencesKey("mindful_pause_apps")
         val CUSTOM_LABELS_JSON = stringPreferencesKey("custom_labels_json")
+        val RECENT_SEARCHES_JSON = stringPreferencesKey("recent_searches_json")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -83,6 +84,10 @@ class LessPhonePreferences(private val context: Context) {
 
     val customLabelsFlow: Flow<Map<String, String>> = context.dataStore.data.map { prefs ->
         decodeStringMap(prefs[Keys.CUSTOM_LABELS_JSON])
+    }
+
+    val recentSearchesFlow: Flow<List<String>> = context.dataStore.data.map { prefs ->
+        decodeStringList(prefs[Keys.RECENT_SEARCHES_JSON])
     }
 
     val favouritesOrderFlow: Flow<List<String>> = context.dataStore.data.map { prefs ->
@@ -165,6 +170,32 @@ class LessPhonePreferences(private val context: Context) {
                 current[packageName] = cleaned.take(32)
             }
             prefs[Keys.CUSTOM_LABELS_JSON] = encodeStringMap(current)
+        }
+    }
+
+    suspend fun addRecentSearch(query: String) {
+        val cleaned = query.trim().take(32)
+        if (cleaned.length < 2) return
+        context.dataStore.edit { prefs ->
+            val current = decodeStringList(prefs[Keys.RECENT_SEARCHES_JSON])
+                .filterNot { it.equals(cleaned, ignoreCase = true) }
+                .toMutableList()
+            current.add(0, cleaned)
+            prefs[Keys.RECENT_SEARCHES_JSON] = encodeStringList(current.take(8))
+        }
+    }
+
+    suspend fun removeRecentSearch(query: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeStringList(prefs[Keys.RECENT_SEARCHES_JSON])
+                .filterNot { it.equals(query, ignoreCase = true) }
+            prefs[Keys.RECENT_SEARCHES_JSON] = encodeStringList(current)
+        }
+    }
+
+    suspend fun clearRecentSearches() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.RECENT_SEARCHES_JSON] = encodeStringList(emptyList())
         }
     }
 

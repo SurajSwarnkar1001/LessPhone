@@ -7,7 +7,7 @@ A personal, distraction-free, typography-based Android HOME launcher built with 
 ## Features
 
 - **Minimalist Home Screen** — Large clock (tap for Alarms), date (tap for Calendar), subtle battery %, text-only favourites, minimal notification dots, and 4-way configurable swipe gestures.
-- **App Management** — Live search, A–Z fast-scroll index, optional auto-open on single search result, custom app renaming, favourites reordering, and hidden apps.
+- **App Management** — Live search with Recent Searches (shown on search bar focus), A–Z fast-scroll index, optional auto-open on single search result, custom app renaming, favourites reordering, and hidden apps.
 - **Mindful Breathing Pause** — Optional 3–15s calm countdown before opening distracting apps.
 - **Digital Wellbeing** — Daily screen time, 7-day bar report, per-app breakdown, and daily screen time goal progress bar via `UsageStatsManager`.
 - **Focus Mode** — 25/45/60-minute or custom focus sessions with a foreground countdown notification, distracting-app pause list, optional Strict Mode (5s cooldown), and session history.
