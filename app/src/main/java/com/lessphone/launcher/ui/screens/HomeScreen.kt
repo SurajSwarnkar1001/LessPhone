@@ -26,9 +26,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -59,7 +59,9 @@ import com.lessphone.launcher.data.model.UserSettings
 import com.lessphone.launcher.service.FocusModeService
 import com.lessphone.launcher.ui.components.NotificationDot
 import com.lessphone.launcher.ui.components.formatDuration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -94,25 +96,26 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
-    var batteryLabel by remember { mutableStateOf(readBatteryLabel(context)) }
+    var batteryLabel by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         while (true) {
             nowMillis = System.currentTimeMillis()
-            batteryLabel = readBatteryLabel(context)
+            batteryLabel = withContext(Dispatchers.IO) { readBatteryLabel(context) }
             delay(15_000L)
         }
     }
 
     val clockPattern = if (settings.use24HourClock) "HH:mm" else "hh:mm"
-    val timeText = remember(nowMillis, clockPattern) {
-        SimpleDateFormat(clockPattern, Locale.getDefault()).format(Date(nowMillis))
+    val timeFormatter = remember(clockPattern) { SimpleDateFormat(clockPattern, Locale.getDefault()) }
+    val amPmFormatter = remember { SimpleDateFormat("a", Locale.getDefault()) }
+    val dateFormatter = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
+
+    val currentDate = remember(nowMillis) { Date(nowMillis) }
+    val timeText = remember(currentDate, timeFormatter) { timeFormatter.format(currentDate) }
+    val amPmText = remember(currentDate, settings.use24HourClock) {
+        if (settings.use24HourClock) "" else amPmFormatter.format(currentDate)
     }
-    val amPmText = remember(nowMillis, settings.use24HourClock) {
-        if (settings.use24HourClock) "" else SimpleDateFormat("a", Locale.getDefault()).format(Date(nowMillis))
-    }
-    val dateText = remember(nowMillis) {
-        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(nowMillis))
-    }
+    val dateText = remember(currentDate) { dateFormatter.format(currentDate) }
 
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -235,12 +238,14 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Minimalist text-only favourite apps
-            LazyColumn(
+            // Minimalist text-only favourite apps (plain Column avoids LazyColumn overhead on resume)
+            Column(
                 verticalArrangement = Arrangement.spacedBy(settings.itemSpacingDp.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
-                items(favouriteApps, key = { it.packageName }) { app ->
+                favouriteApps.forEach { app ->
                     val hasNotif = settings.showNotificationDots && app.packageName in activeNotificationPackages
                     val pausedByFocus = focusState.isActive && app.packageName in distractingApps
 
@@ -281,14 +286,12 @@ fun HomeScreen(
                     }
                 }
                 if (favouriteApps.isEmpty()) {
-                    item {
-                        Text(
-                            text = "Tap Apps to pin favourites",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clickable { onNavigate(LessPhoneScreen.APP_DRAWER) }
-                        )
-                    }
+                    Text(
+                        text = "Tap Apps to pin favourites",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.clickable { onNavigate(LessPhoneScreen.APP_DRAWER) }
+                    )
                 }
             }
 

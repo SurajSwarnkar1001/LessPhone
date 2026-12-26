@@ -13,12 +13,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lessphone.launcher.data.model.LessPhoneScreen
 import com.lessphone.launcher.data.model.SwipeGestureAction
 import com.lessphone.launcher.ui.screens.AppDrawerScreen
@@ -56,8 +56,8 @@ class MainActivity : ComponentActivity() {
         })
 
         setContent {
-            val settings by viewModel.settings.collectAsState()
-            val screen by viewModel.currentScreen.collectAsState()
+            val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val screen by viewModel.currentScreen.collectAsStateWithLifecycle()
             var autoFocusSearch by remember { mutableStateOf(false) }
 
             LessPhoneTheme(
@@ -67,11 +67,11 @@ class MainActivity : ComponentActivity() {
             ) {
                 when (screen) {
                     LessPhoneScreen.HOME -> {
-                        val favouriteApps by viewModel.favouriteApps.collectAsState()
-                        val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
-                        val focusState by viewModel.focusState.collectAsState()
-                        val distractingApps by viewModel.distractingApps.collectAsState()
-                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+                        val favouriteApps by viewModel.favouriteApps.collectAsStateWithLifecycle()
+                        val activeNotifications by viewModel.activeNotificationPackages.collectAsStateWithLifecycle()
+                        val focusState by viewModel.focusState.collectAsStateWithLifecycle()
+                        val distractingApps by viewModel.distractingApps.collectAsStateWithLifecycle()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsStateWithLifecycle()
 
                         HomeScreen(
                             settings = settings,
@@ -111,12 +111,12 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LessPhoneScreen.APP_DRAWER -> {
-                        val allApps by viewModel.displayApps.collectAsState()
-                        val favouritesOrder by viewModel.favouritesOrder.collectAsState()
-                        val hiddenApps by viewModel.hiddenApps.collectAsState()
-                        val mindfulPauseApps by viewModel.mindfulPauseApps.collectAsState()
-                        val recentSearches by viewModel.recentSearches.collectAsState()
-                        val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
+                        val allApps by viewModel.displayApps.collectAsStateWithLifecycle()
+                        val favouritesOrder by viewModel.favouritesOrder.collectAsStateWithLifecycle()
+                        val hiddenApps by viewModel.hiddenApps.collectAsStateWithLifecycle()
+                        val mindfulPauseApps by viewModel.mindfulPauseApps.collectAsStateWithLifecycle()
+                        val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
+                        val activeNotifications by viewModel.activeNotificationPackages.collectAsStateWithLifecycle()
 
                         AppDrawerScreen(
                             allApps = allApps,
@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LessPhoneScreen.WELLBEING -> {
-                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsStateWithLifecycle()
 
                         WellbeingScreen(
                             report = wellbeingReport,
@@ -159,10 +159,10 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LessPhoneScreen.FOCUS -> {
-                        val focusState by viewModel.focusState.collectAsState()
-                        val allApps by viewModel.displayApps.collectAsState()
-                        val distractingApps by viewModel.distractingApps.collectAsState()
-                        val focusHistory by viewModel.focusHistory.collectAsState()
+                        val focusState by viewModel.focusState.collectAsStateWithLifecycle()
+                        val allApps by viewModel.displayApps.collectAsStateWithLifecycle()
+                        val distractingApps by viewModel.distractingApps.collectAsStateWithLifecycle()
+                        val focusHistory by viewModel.focusHistory.collectAsStateWithLifecycle()
 
                         FocusModeScreen(
                             focusState = focusState,
@@ -181,9 +181,9 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LessPhoneScreen.LIMITS -> {
-                        val allApps by viewModel.displayApps.collectAsState()
-                        val appLimits by viewModel.appLimits.collectAsState()
-                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+                        val allApps by viewModel.displayApps.collectAsStateWithLifecycle()
+                        val appLimits by viewModel.appLimits.collectAsStateWithLifecycle()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsStateWithLifecycle()
 
                         AppLimitsScreen(
                             allApps = allApps,
@@ -200,8 +200,8 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LessPhoneScreen.SETTINGS -> {
-                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
-                        val notificationAccessEnabled by viewModel.notificationAccessEnabled.collectAsState()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsStateWithLifecycle()
+                        val notificationAccessEnabled by viewModel.notificationAccessEnabled.collectAsStateWithLifecycle()
 
                         SettingsScreen(
                             settings = settings,
