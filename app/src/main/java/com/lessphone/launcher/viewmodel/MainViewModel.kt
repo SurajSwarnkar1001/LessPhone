@@ -21,6 +21,7 @@ import com.lessphone.launcher.data.repository.UsageStatsRepository
 import com.lessphone.launcher.service.FocusModeService
 import com.lessphone.launcher.service.LessPhoneNotificationListener
 import com.lessphone.launcher.ui.LimitWarningActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -116,16 +117,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshPermissions()
         if (now - lastAppsRefreshMillis >= APPS_REFRESH_INTERVAL_MS) {
             refreshApps(force = false)
-        } else {
-            Log.d(TAG, "Skipping redundant app refresh on resume")
         }
         val shouldRefreshUsage = settings.value.showGoalOnHome ||
             _currentScreen.value == LessPhoneScreen.WELLBEING ||
             _currentScreen.value == LessPhoneScreen.LIMITS
         if (shouldRefreshUsage && now - lastWellbeingRefreshMillis >= WELLBEING_REFRESH_INTERVAL_MS) {
             refreshWellbeing()
-        } else {
-            Log.d(TAG, "Skipping redundant wellbeing refresh on resume")
         }
     }
 
@@ -175,9 +172,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshPermissions() {
-        val enabled = LessPhoneNotificationListener.isEnabled(getApplication())
-        if (_notificationAccessEnabled.value != enabled) {
-            _notificationAccessEnabled.value = enabled
+        viewModelScope.launch(Dispatchers.IO) {
+            val enabled = LessPhoneNotificationListener.isEnabled(getApplication())
+            if (_notificationAccessEnabled.value != enabled) {
+                _notificationAccessEnabled.value = enabled
+            }
         }
     }
 
@@ -429,7 +428,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "LessPhoneLifecycle"
-        private const val APPS_REFRESH_INTERVAL_MS = 30_000L
+        private const val APPS_REFRESH_INTERVAL_MS = 60_000L
         private const val WELLBEING_REFRESH_INTERVAL_MS = 60_000L
     }
 }
