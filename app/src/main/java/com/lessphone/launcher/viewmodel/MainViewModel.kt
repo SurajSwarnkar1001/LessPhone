@@ -3,6 +3,7 @@ package com.lessphone.launcher.viewmodel
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -68,6 +69,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val customLabels: StateFlow<Map<String, String>> = preferences.customLabelsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    val recentSearches: StateFlow<List<String>> = preferences.recentSearchesFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val appLimits: StateFlow<Map<String, AppLimitConfig>> = preferences.appLimitsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -97,9 +101,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private var lastAppsRefreshMillis: Long = 0L
+    private var lastWellbeingRefreshMillis: Long = 0L
+    private var hasSeededFavourites: Boolean = false
+
     init {
-        refreshApps()
-        refreshPermissionsAndWellbeing()
+        Log.d(TAG, "MainViewModel init")
+        refreshApps(force = true)
+        refreshPermissions()
+    }
+
+    fun onLauncherResumed() {
+        val now = System.currentTimeMillis()
+        refreshPermissions()
+        if (now - lastAppsRefreshMillis >= APPS_REFRESH_INTERVAL_MS) {
+            refreshApps(force = false)
+        } else {
+            Log.d(TAG, "Skipping redundant app refresh on resume")
+        }
+        val shouldRefreshUsage = settings.value.showGoalOnHome ||
+            _currentScreen.value == LessPhoneScreen.WELLBEING ||
+            _currentScreen.value == LessPhoneScreen.LIMITS
+        if (shouldRefreshUsage && now - lastWellbeingRefreshMillis >= WELLBEING_REFRESH_INTERVAL_MS) {
+            refreshWellbeing()
+        } else {
+            Log.d(TAG, "Skipping redundant wellbeing refresh on resume")
+        }
     }
 
     fun navigateTo(screen: LessPhoneScreen) {
@@ -109,39 +136,65 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshApps() {
+    fun refreshApps(force: Boolean = true) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastAppsRefreshMillis < APPS_REFRESH_INTERVAL_MS) return
+        lastAppsRefreshMillis = now
+
         viewModelScope.launch {
+            val start = System.currentTimeMillis()
             val loaded = appRepository.getLaunchableApps()
-            _allApps.value = loaded
+            if (loaded != _allApps.value) {
+                _allApps.value = loaded
+                Log.d(TAG, "Apps updated (${loaded.size}) in ${System.currentTimeMillis() - start}ms")
+            } else {
+                Log.d(TAG, "Apps unchanged (${loaded.size}) in ${System.currentTimeMillis() - start}ms")
+            }
 
             // Seed default favourites once so the minimalist home screen is immediately useful
-            val currentFavs = preferences.favouritesOrderFlow.first()
-            if (currentFavs.isEmpty() && loaded.isNotEmpty()) {
-                val preferredKeywords = listOf("phone", "dialer", "message", "sms", "whatsapp", "camera", "browser", "chrome", "clock", "settings")
-                val picked = mutableListOf<String>()
-                for (kw in preferredKeywords) {
-                    val match = loaded.firstOrNull {
-                        it.packageName !in picked && (it.label.lowercase().contains(kw) || it.packageName.lowercase().contains(kw))
+            if (!hasSeededFavourites) {
+                val currentFavs = preferences.favouritesOrderFlow.first()
+                if (currentFavs.isEmpty() && loaded.isNotEmpty()) {
+                    val preferredKeywords = listOf("phone", "dialer", "message", "sms", "whatsapp", "camera", "browser", "chrome", "clock", "settings")
+                    val picked = mutableListOf<String>()
+                    for (kw in preferredKeywords) {
+                        val match = loaded.firstOrNull {
+                            it.packageName !in picked && (it.label.lowercase().contains(kw) || it.packageName.lowercase().contains(kw))
+                        }
+                        if (match != null) picked.add(match.packageName)
+                        if (picked.size >= 6) break
                     }
-                    if (match != null) picked.add(match.packageName)
-                    if (picked.size >= 6) break
+                    if (picked.isEmpty()) {
+                        picked.addAll(loaded.take(6).map { it.packageName })
+                    }
+                    preferences.saveFavouritesOrder(picked)
                 }
-                if (picked.isEmpty()) {
-                    picked.addAll(loaded.take(6).map { it.packageName })
-                }
-                preferences.saveFavouritesOrder(picked)
+                hasSeededFavourites = true
             }
         }
     }
 
+    fun refreshPermissions() {
+        val enabled = LessPhoneNotificationListener.isEnabled(getApplication())
+        if (_notificationAccessEnabled.value != enabled) {
+            _notificationAccessEnabled.value = enabled
+        }
+    }
+
     fun refreshPermissionsAndWellbeing() {
-        _notificationAccessEnabled.value = LessPhoneNotificationListener.isEnabled(getApplication())
+        refreshPermissions()
         refreshWellbeing()
     }
 
     fun refreshWellbeing() {
+        lastWellbeingRefreshMillis = System.currentTimeMillis()
         viewModelScope.launch {
-            _wellbeingReport.value = usageStatsRepository.getWellbeingReport()
+            val start = System.currentTimeMillis()
+            val report = usageStatsRepository.getWellbeingReport()
+            if (report != _wellbeingReport.value) {
+                _wellbeingReport.value = report
+            }
+            Log.d(TAG, "Wellbeing refreshed in ${System.currentTimeMillis() - start}ms")
         }
     }
 
@@ -307,6 +360,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun addRecentSearch(query: String) {
+        viewModelScope.launch {
+            preferences.addRecentSearch(query)
+        }
+    }
+
+    fun removeRecentSearch(query: String) {
+        viewModelScope.launch {
+            preferences.removeRecentSearch(query)
+        }
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch {
+            preferences.clearRecentSearches()
+        }
+    }
+
     fun openClockApp() = appRepository.openClockApp()
 
     fun openCalendarApp() = appRepository.openCalendarApp()
@@ -354,6 +425,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun expandNotifications() {
         appRepository.expandNotificationShade()
+    }
+
+    companion object {
+        private const val TAG = "LessPhoneLifecycle"
+        private const val APPS_REFRESH_INTERVAL_MS = 30_000L
+        private const val WELLBEING_REFRESH_INTERVAL_MS = 60_000L
     }
 }
 

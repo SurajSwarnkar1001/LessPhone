@@ -252,7 +252,7 @@ fun SettingsScreen(
             item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "LessPhone v1.1.0 · Designed for OnePlus 12R",
+                    text = "LessPhone v1.1.2 · Designed for OnePlus 12R",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
