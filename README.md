@@ -13,6 +13,7 @@ A personal, distraction-free, typography-based Android HOME launcher built with 
 - **Focus Mode** — 25/45/60-minute or custom focus sessions with a foreground countdown notification, distracting-app pause list, optional Strict Mode (5s cooldown), and session history.
 - **App Limits** — Per-app daily time budgets with 80% / 100% warning notifications and an optional pause screen inside the launcher.
 - **Personalization** — Dark/Light themes, Sans/Serif/Mono typography, font size & spacing sliders, 12/24-hour clock, and centered tablet-friendly layout.
+- **Smooth Launcher Resume (`v1.1.1`)** — `excludeFromRecents="true"`, `configChanges` handling to avoid needless Activity recreation, throttled `onResume` app/wellbeing refreshes, and per-screen `StateFlow` collection to prevent root recompositions.
 
 ## Tech Stack
 
@@ -60,6 +61,17 @@ All special permissions are optional — LessPhone stays usable even if you skip
 - **Notifications** — Displays Focus Mode countdown and App Limit warnings.
 
 > On Android 13+, sideloaded APKs may show **Restricted settings**. Unlock once via: **App Info → `⋮` (top-right) → Allow restricted settings**.
+
+## Known Platform Behavior (Recent Apps / OxygenOS)
+
+- On Android 13–15 / OxygenOS, the **Recent Apps (Overview)** screen and gesture animation are owned by the system **Quickstep / System Launcher**. A brief glimpse of the system wallpaper while Recents is open or dismissing apps is controlled by Android itself and cannot be replaced by third-party launchers without modifying the OS.
+- LessPhone minimizes resume lag and flicker via `excludeFromRecents="true"`, `configChanges`, opaque `#000000` window background (`windowShowWallpaper="false"`), throttled resume refreshes, and scoped `StateFlow` collection.
+
+### Verify Lifecycle Logs
+
+```powershell
+adb logcat -s LessPhoneLifecycle
+```
 
 ## Privacy & Security
 

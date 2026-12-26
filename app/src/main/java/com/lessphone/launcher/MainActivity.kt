@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -39,6 +40,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(
+            TAG,
+            "onCreate taskId=$taskId recreated=${savedInstanceState != null} action=${intent?.action}"
+        )
         enableEdgeToEdge()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -53,19 +58,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by viewModel.settings.collectAsState()
             val screen by viewModel.currentScreen.collectAsState()
-            val allApps by viewModel.displayApps.collectAsState()
-            val favouriteApps by viewModel.favouriteApps.collectAsState()
-            val favouritesOrder by viewModel.favouritesOrder.collectAsState()
-            val hiddenApps by viewModel.hiddenApps.collectAsState()
-            val mindfulPauseApps by viewModel.mindfulPauseApps.collectAsState()
-            val distractingApps by viewModel.distractingApps.collectAsState()
-            val appLimits by viewModel.appLimits.collectAsState()
-            val focusState by viewModel.focusState.collectAsState()
-            val focusHistory by viewModel.focusHistory.collectAsState()
-            val wellbeingReport by viewModel.wellbeingReport.collectAsState()
-            val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
-            val notificationAccessEnabled by viewModel.notificationAccessEnabled.collectAsState()
-
             var autoFocusSearch by remember { mutableStateOf(false) }
 
             LessPhoneTheme(
@@ -74,125 +66,184 @@ class MainActivity : ComponentActivity() {
                 fontScale = settings.fontScale
             ) {
                 when (screen) {
-                    LessPhoneScreen.HOME -> HomeScreen(
-                        settings = settings,
-                        favouriteApps = favouriteApps,
-                        activeNotificationPackages = activeNotifications,
-                        focusState = focusState,
-                        distractingApps = distractingApps,
-                        todayUsageMillis = wellbeingReport.todayTotalMillis,
-                        onLaunchApp = { viewModel.launchApp(it) },
-                        onNavigate = {
-                            autoFocusSearch = false
-                            viewModel.navigateTo(it)
-                        },
-                        onGestureAction = { action ->
-                            when (action) {
-                                SwipeGestureAction.NONE -> Unit
-                                SwipeGestureAction.APP_DRAWER -> {
-                                    autoFocusSearch = false
-                                    viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
+                    LessPhoneScreen.HOME -> {
+                        val favouriteApps by viewModel.favouriteApps.collectAsState()
+                        val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
+                        val focusState by viewModel.focusState.collectAsState()
+                        val distractingApps by viewModel.distractingApps.collectAsState()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+
+                        HomeScreen(
+                            settings = settings,
+                            favouriteApps = favouriteApps,
+                            activeNotificationPackages = activeNotifications,
+                            focusState = focusState,
+                            distractingApps = distractingApps,
+                            todayUsageMillis = if (settings.showGoalOnHome) wellbeingReport.todayTotalMillis else 0L,
+                            onLaunchApp = { viewModel.launchApp(it) },
+                            onNavigate = {
+                                autoFocusSearch = false
+                                viewModel.navigateTo(it)
+                            },
+                            onGestureAction = { action ->
+                                when (action) {
+                                    SwipeGestureAction.NONE -> Unit
+                                    SwipeGestureAction.APP_DRAWER -> {
+                                        autoFocusSearch = false
+                                        viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
+                                    }
+                                    SwipeGestureAction.SEARCH -> {
+                                        autoFocusSearch = true
+                                        viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
+                                    }
+                                    SwipeGestureAction.NOTIFICATIONS -> viewModel.expandNotifications()
+                                    SwipeGestureAction.FOCUS_MODE -> viewModel.navigateTo(LessPhoneScreen.FOCUS)
+                                    SwipeGestureAction.WELLBEING -> viewModel.navigateTo(LessPhoneScreen.WELLBEING)
                                 }
-                                SwipeGestureAction.SEARCH -> {
-                                    autoFocusSearch = true
-                                    viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
-                                }
-                                SwipeGestureAction.NOTIFICATIONS -> viewModel.expandNotifications()
-                                SwipeGestureAction.FOCUS_MODE -> viewModel.navigateTo(LessPhoneScreen.FOCUS)
-                                SwipeGestureAction.WELLBEING -> viewModel.navigateTo(LessPhoneScreen.WELLBEING)
-                            }
-                        },
-                        onOpenQuickSearch = {
-                            autoFocusSearch = true
-                            viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
-                        },
-                        onOpenClock = { viewModel.openClockApp() },
-                        onOpenCalendar = { viewModel.openCalendarApp() }
-                    )
+                            },
+                            onOpenQuickSearch = {
+                                autoFocusSearch = true
+                                viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
+                            },
+                            onOpenClock = { viewModel.openClockApp() },
+                            onOpenCalendar = { viewModel.openCalendarApp() }
+                        )
+                    }
 
-                    LessPhoneScreen.APP_DRAWER -> AppDrawerScreen(
-                        allApps = allApps,
-                        favouritesOrder = favouritesOrder,
-                        hiddenApps = hiddenApps,
-                        mindfulPauseApps = mindfulPauseApps,
-                        activeNotificationPackages = activeNotifications,
-                        settings = settings,
-                        autoFocusSearch = autoFocusSearch,
-                        onBack = {
-                            autoFocusSearch = false
-                            viewModel.navigateTo(LessPhoneScreen.HOME)
-                        },
-                        onLaunchApp = { viewModel.launchApp(it) },
-                        onToggleFavourite = { viewModel.toggleFavourite(it) },
-                        onMoveFavourite = { pkg, dir -> viewModel.moveFavourite(pkg, dir) },
-                        onToggleHidden = { viewModel.toggleHidden(it) },
-                        onToggleMindfulPause = { viewModel.toggleMindfulPauseApp(it) },
-                        onRenameApp = { pkg, label -> viewModel.renameApp(pkg, label) },
-                        onOpenAppInfo = { viewModel.appRepository.openAppInfo(it) },
-                        onUninstallApp = { viewModel.appRepository.requestUninstall(it) }
-                    )
+                    LessPhoneScreen.APP_DRAWER -> {
+                        val allApps by viewModel.displayApps.collectAsState()
+                        val favouritesOrder by viewModel.favouritesOrder.collectAsState()
+                        val hiddenApps by viewModel.hiddenApps.collectAsState()
+                        val mindfulPauseApps by viewModel.mindfulPauseApps.collectAsState()
+                        val activeNotifications by viewModel.activeNotificationPackages.collectAsState()
 
-                    LessPhoneScreen.WELLBEING -> WellbeingScreen(
-                        report = wellbeingReport,
-                        dailyGoalMinutes = settings.dailyScreenTimeGoalMinutes,
-                        onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) },
-                        onRequestPermission = { openUsageAccessSettings() },
-                        onOpenOwnAppInfo = { viewModel.openOwnAppInfo() },
-                        onRefresh = { viewModel.refreshWellbeing() }
-                    )
+                        AppDrawerScreen(
+                            allApps = allApps,
+                            favouritesOrder = favouritesOrder,
+                            hiddenApps = hiddenApps,
+                            mindfulPauseApps = mindfulPauseApps,
+                            activeNotificationPackages = activeNotifications,
+                            settings = settings,
+                            autoFocusSearch = autoFocusSearch,
+                            onBack = {
+                                autoFocusSearch = false
+                                viewModel.navigateTo(LessPhoneScreen.HOME)
+                            },
+                            onLaunchApp = { viewModel.launchApp(it) },
+                            onToggleFavourite = { viewModel.toggleFavourite(it) },
+                            onMoveFavourite = { pkg, dir -> viewModel.moveFavourite(pkg, dir) },
+                            onToggleHidden = { viewModel.toggleHidden(it) },
+                            onToggleMindfulPause = { viewModel.toggleMindfulPauseApp(it) },
+                            onRenameApp = { pkg, label -> viewModel.renameApp(pkg, label) },
+                            onOpenAppInfo = { viewModel.appRepository.openAppInfo(it) },
+                            onUninstallApp = { viewModel.appRepository.requestUninstall(it) }
+                        )
+                    }
 
-                    LessPhoneScreen.FOCUS -> FocusModeScreen(
-                        focusState = focusState,
-                        strictFocusMode = settings.strictFocusMode,
-                        allApps = allApps,
-                        distractingApps = distractingApps,
-                        history = focusHistory,
-                        onStartSession = { mins, label ->
-                            ensurePostNotificationsPermission()
-                            viewModel.startFocusSession(mins, label)
-                        },
-                        onStopSession = { viewModel.stopFocusSession() },
-                        onToggleDistracting = { viewModel.toggleDistractingApp(it) },
-                        onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
-                    )
+                    LessPhoneScreen.WELLBEING -> {
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
 
-                    LessPhoneScreen.LIMITS -> AppLimitsScreen(
-                        allApps = allApps,
-                        appLimits = appLimits,
-                        wellbeingReport = wellbeingReport,
-                        onSaveLimit = { pkg, mins, block ->
-                            ensurePostNotificationsPermission()
-                            viewModel.saveAppLimit(pkg, mins, block)
-                        },
-                        onRemoveLimit = { viewModel.removeAppLimit(it) },
-                        onRequestUsagePermission = { openUsageAccessSettings() },
-                        onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
-                    )
+                        WellbeingScreen(
+                            report = wellbeingReport,
+                            dailyGoalMinutes = settings.dailyScreenTimeGoalMinutes,
+                            onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) },
+                            onRequestPermission = { openUsageAccessSettings() },
+                            onOpenOwnAppInfo = { viewModel.openOwnAppInfo() },
+                            onRefresh = { viewModel.refreshWellbeing() }
+                        )
+                    }
 
-                    LessPhoneScreen.SETTINGS -> SettingsScreen(
-                        settings = settings,
-                        hasUsagePermission = wellbeingReport.hasPermission,
-                        hasNotificationAccess = notificationAccessEnabled,
-                        onUpdateSettings = { viewModel.updateSettings(it) },
-                        onOpenHomeSettings = { openDefaultHomeSettings() },
-                        onOpenUsageSettings = { openUsageAccessSettings() },
-                        onOpenNotificationSettings = { openNotificationListenerSettings() },
-                        onOpenOwnAppInfo = { viewModel.openOwnAppInfo() },
-                        onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
-                    )
+                    LessPhoneScreen.FOCUS -> {
+                        val focusState by viewModel.focusState.collectAsState()
+                        val allApps by viewModel.displayApps.collectAsState()
+                        val distractingApps by viewModel.distractingApps.collectAsState()
+                        val focusHistory by viewModel.focusHistory.collectAsState()
+
+                        FocusModeScreen(
+                            focusState = focusState,
+                            strictFocusMode = settings.strictFocusMode,
+                            allApps = allApps,
+                            distractingApps = distractingApps,
+                            history = focusHistory,
+                            onStartSession = { mins, label ->
+                                ensurePostNotificationsPermission()
+                                viewModel.startFocusSession(mins, label)
+                            },
+                            onStopSession = { viewModel.stopFocusSession() },
+                            onToggleDistracting = { viewModel.toggleDistractingApp(it) },
+                            onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
+                        )
+                    }
+
+                    LessPhoneScreen.LIMITS -> {
+                        val allApps by viewModel.displayApps.collectAsState()
+                        val appLimits by viewModel.appLimits.collectAsState()
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+
+                        AppLimitsScreen(
+                            allApps = allApps,
+                            appLimits = appLimits,
+                            wellbeingReport = wellbeingReport,
+                            onSaveLimit = { pkg, mins, block ->
+                                ensurePostNotificationsPermission()
+                                viewModel.saveAppLimit(pkg, mins, block)
+                            },
+                            onRemoveLimit = { viewModel.removeAppLimit(it) },
+                            onRequestUsagePermission = { openUsageAccessSettings() },
+                            onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
+                        )
+                    }
+
+                    LessPhoneScreen.SETTINGS -> {
+                        val wellbeingReport by viewModel.wellbeingReport.collectAsState()
+                        val notificationAccessEnabled by viewModel.notificationAccessEnabled.collectAsState()
+
+                        SettingsScreen(
+                            settings = settings,
+                            hasUsagePermission = wellbeingReport.hasPermission,
+                            hasNotificationAccess = notificationAccessEnabled,
+                            onUpdateSettings = { viewModel.updateSettings(it) },
+                            onOpenHomeSettings = { openDefaultHomeSettings() },
+                            onOpenUsageSettings = { openUsageAccessSettings() },
+                            onOpenNotificationSettings = { openNotificationListenerSettings() },
+                            onOpenOwnAppInfo = { viewModel.openOwnAppInfo() },
+                            onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
+                        )
+                    }
                 }
             }
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart taskId=$taskId")
+    }
+
     override fun onResume() {
         super.onResume()
-        viewModel.refreshApps()
-        viewModel.refreshPermissionsAndWellbeing()
+        Log.d(TAG, "onResume taskId=$taskId screen=${viewModel.currentScreen.value}")
+        viewModel.onLauncherResumed()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG, "onPause taskId=$taskId")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop taskId=$taskId")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "onDestroy taskId=$taskId isFinishing=$isFinishing")
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        Log.d(TAG, "onNewIntent taskId=$taskId action=${intent.action} categories=${intent.categories}")
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             viewModel.navigateTo(LessPhoneScreen.HOME)
         }
@@ -226,6 +277,10 @@ class MainActivity : ComponentActivity() {
         runCatching {
             startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
         }
+    }
+
+    companion object {
+        private const val TAG = "LessPhoneLifecycle"
     }
 }
 
