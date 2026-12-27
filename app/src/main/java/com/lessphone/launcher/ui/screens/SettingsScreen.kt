@@ -21,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.lessphone.launcher.data.model.AppThemeMode
 import com.lessphone.launcher.data.model.SwipeGestureAction
@@ -264,12 +266,32 @@ fun SettingsScreen(
             }
 
             item {
+                val uriHandler = LocalUriHandler.current
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "LessPhone v1.1.4 · Designed for OnePlus 12R",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "LessPhone v1.1.5 · Designed for OnePlus 12R",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Built by ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Suraj Swarnkar",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                textDecoration = TextDecoration.Underline
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri("https://www.linkedin.com/in/suraj-swarnkar-596b3820b/")
+                            }
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
