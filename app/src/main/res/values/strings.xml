@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">LessPhone</string>
     <string name="notification_listener_label">LessPhone Notification Dots</string>
+    <string name="lock_service_label">LessPhone Double-Tap Lock</string>
+    <string name="lock_service_description">Allows double-tapping empty space on the LessPhone home screen to lock the device. Does not read any screen content or personal data.</string>
 </resources>
 

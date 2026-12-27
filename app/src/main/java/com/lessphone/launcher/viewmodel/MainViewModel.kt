@@ -19,6 +19,7 @@ import com.lessphone.launcher.data.preferences.LessPhonePreferences
 import com.lessphone.launcher.data.repository.AppRepository
 import com.lessphone.launcher.data.repository.UsageStatsRepository
 import com.lessphone.launcher.service.FocusModeService
+import com.lessphone.launcher.service.LessPhoneLockService
 import com.lessphone.launcher.service.LessPhoneNotificationListener
 import com.lessphone.launcher.ui.LimitWarningActivity
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +52,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _notificationAccessEnabled = MutableStateFlow(false)
     val notificationAccessEnabled: StateFlow<Boolean> = _notificationAccessEnabled.asStateFlow()
+
+    private val _lockServiceEnabled = MutableStateFlow(false)
+    val lockServiceEnabled: StateFlow<Boolean> = _lockServiceEnabled.asStateFlow()
 
     val settings: StateFlow<UserSettings> = preferences.settingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -173,9 +177,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshPermissions() {
         viewModelScope.launch(Dispatchers.IO) {
-            val enabled = LessPhoneNotificationListener.isEnabled(getApplication())
-            if (_notificationAccessEnabled.value != enabled) {
-                _notificationAccessEnabled.value = enabled
+            val notifEnabled = LessPhoneNotificationListener.isEnabled(getApplication())
+            if (_notificationAccessEnabled.value != notifEnabled) {
+                _notificationAccessEnabled.value = notifEnabled
+            }
+            val lockEnabled = LessPhoneLockService.isEnabled(getApplication())
+            if (_lockServiceEnabled.value != lockEnabled) {
+                _lockServiceEnabled.value = lockEnabled
             }
         }
     }

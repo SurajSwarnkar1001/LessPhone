@@ -13,7 +13,8 @@ A personal, distraction-free, typography-based Android HOME launcher built with 
 - **Focus Mode** — 25/45/60-minute or custom focus sessions with a foreground countdown notification, distracting-app pause list, optional Strict Mode (5s cooldown), and session history.
 - **App Limits** — Per-app daily time budgets with 80% / 100% warning notifications and an optional pause screen inside the launcher.
 - **Personalization** — Dark/Light themes, Sans/Serif/Mono typography, font size & spacing sliders, 12/24-hour clock, and centered tablet-friendly layout.
-- **Smooth Launcher Resume (`v1.1.1`)** — `excludeFromRecents="true"`, `configChanges` handling to avoid needless Activity recreation, throttled `onResume` app/wellbeing refreshes, and per-screen `StateFlow` collection to prevent root recompositions.
+- **Smooth Launcher Resume (`v1.1.1`–`v1.1.3`)** — `excludeFromRecents="true"`, `alwaysRetainTaskState="true"`, `configChanges`, throttled `onResume` refreshes on `Dispatchers.IO`, `collectAsStateWithLifecycle()`, and lightweight Home `Column` layout.
+- **Double-Tap to Lock (`v1.1.4`)** — Optional minimal Accessibility action (`GLOBAL_ACTION_LOCK_SCREEN`) to turn off the screen on Home double-tap while preserving fingerprint unlock.
 
 ## Tech Stack
 

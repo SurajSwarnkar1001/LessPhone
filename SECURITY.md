@@ -15,6 +15,7 @@
 | `QUERY_ALL_PACKAGES` | Yes (launcher) | Lists installed launchable apps on Android 11+. |
 | `PACKAGE_USAGE_STATS` | Optional | Reads local screen time for Digital Wellbeing and App Limits. |
 | `BIND_NOTIFICATION_LISTENER_SERVICE` | Optional | Detects active notifications only to render a dot indicator (never reads notification content). |
+| `BIND_ACCESSIBILITY_SERVICE` | Optional | Used exclusively for `GLOBAL_ACTION_LOCK_SCREEN` when double-tapping empty Home space (reads zero screen content). |
 | `POST_NOTIFICATIONS` | Optional | Shows active Focus Mode timer and App Limit warning notifications. |
 | `FOREGROUND_SERVICE` / `SPECIAL_USE` | Optional | Keeps the active Focus Mode countdown running reliably. |
 | `EXPAND_STATUS_BAR` | Optional | Supports the swipe-down gesture to open the notification shade. |

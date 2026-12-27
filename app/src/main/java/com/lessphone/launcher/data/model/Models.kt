@@ -46,7 +46,8 @@ data class UserSettings(
     val dailyScreenTimeGoalMinutes: Int = 120,
     val mindfulDelaySeconds: Int = 5,
     val autoLaunchSingleResult: Boolean = false,
-    val strictFocusMode: Boolean = false
+    val strictFocusMode: Boolean = false,
+    val doubleTapToLock: Boolean = false
 )
 
 data class FocusSessionRecord(

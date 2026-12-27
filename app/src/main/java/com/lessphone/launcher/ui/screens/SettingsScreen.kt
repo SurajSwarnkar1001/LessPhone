@@ -37,10 +37,12 @@ fun SettingsScreen(
     settings: UserSettings,
     hasUsagePermission: Boolean,
     hasNotificationAccess: Boolean,
+    hasLockServiceAccess: Boolean,
     onUpdateSettings: ((UserSettings) -> UserSettings) -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenUsageSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
     onOpenOwnAppInfo: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -149,6 +151,12 @@ fun SettingsScreen(
                     checked = settings.showGoalOnHome,
                     onCheckedChange = { v -> onUpdateSettings { it.copy(showGoalOnHome = v) } }
                 )
+                MinimalToggleRow(
+                    title = "Double-tap empty space to lock",
+                    subtitle = "Turns off screen using minimal Accessibility action (preserves fingerprint unlock).",
+                    checked = settings.doubleTapToLock,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(doubleTapToLock = v) } }
+                )
             }
 
             item {
@@ -243,6 +251,12 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 0.5.dp)
                 PermissionActionRow(
+                    title = "Double-Tap Lock (Accessibility)",
+                    status = if (hasLockServiceAccess) "Granted" else "Optional · Tap to grant",
+                    onClick = onOpenAccessibilitySettings
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 0.5.dp)
+                PermissionActionRow(
                     title = "Unlock Restricted Settings",
                     status = "Open App Info",
                     onClick = onOpenOwnAppInfo
@@ -252,7 +266,7 @@ fun SettingsScreen(
             item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "LessPhone v1.1.3 · Designed for OnePlus 12R",
+                    text = "LessPhone v1.1.4 · Designed for OnePlus 12R",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

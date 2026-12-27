@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,8 @@ fun HomeScreen(
     onGestureAction: (SwipeGestureAction) -> Unit,
     onOpenQuickSearch: () -> Unit,
     onOpenClock: () -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onDoubleTapLock: () -> Unit
 ) {
     val context = LocalContext.current
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -126,6 +128,13 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
+            .pointerInput(settings.doubleTapToLock) {
+                if (settings.doubleTapToLock) {
+                    detectTapGestures(
+                        onDoubleTap = { onDoubleTapLock() }
+                    )
+                }
+            }
             .pointerInput(settings) {
                 detectDragGestures(
                     onDragStart = {
