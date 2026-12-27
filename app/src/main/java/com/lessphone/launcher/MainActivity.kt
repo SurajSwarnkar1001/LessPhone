@@ -215,7 +215,10 @@ class MainActivity : ComponentActivity() {
                             hasUsagePermission = wellbeingReport.hasPermission,
                             hasNotificationAccess = notificationAccessEnabled,
                             hasLockServiceAccess = lockServiceEnabled,
-                            onUpdateSettings = { viewModel.updateSettings(it) },
+                            onUpdateSettings = { transform ->
+                                ensurePostNotificationsPermission()
+                                viewModel.updateSettings(transform)
+                            },
                             onOpenHomeSettings = { openDefaultHomeSettings() },
                             onOpenUsageSettings = { openUsageAccessSettings() },
                             onOpenNotificationSettings = { openNotificationListenerSettings() },

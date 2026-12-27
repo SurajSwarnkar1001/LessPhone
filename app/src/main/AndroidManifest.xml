@@ -90,6 +90,16 @@
                 android:value="focus_mode_timer_and_usage_reminder" />
         </service>
 
+        <!-- Low-battery periodic check for Daily Goal & Break Reminder notifications -->
+        <receiver
+            android:name=".service.UsageAlertReceiver"
+            android:exported="false" />
+
+        <!-- One-shot alert for continuous (non-stop) screen-on sessions -->
+        <receiver
+            android:name=".service.ContinuousSessionReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

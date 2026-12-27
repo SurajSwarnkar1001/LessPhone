@@ -18,9 +18,11 @@ import com.lessphone.launcher.data.model.WellbeingReport
 import com.lessphone.launcher.data.preferences.LessPhonePreferences
 import com.lessphone.launcher.data.repository.AppRepository
 import com.lessphone.launcher.data.repository.UsageStatsRepository
+import com.lessphone.launcher.service.ContinuousSessionReceiver
 import com.lessphone.launcher.service.FocusModeService
 import com.lessphone.launcher.service.LessPhoneLockService
 import com.lessphone.launcher.service.LessPhoneNotificationListener
+import com.lessphone.launcher.service.UsageAlertReceiver
 import com.lessphone.launcher.ui.LimitWarningActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -114,6 +116,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Log.d(TAG, "MainViewModel init")
         refreshApps(force = true)
         refreshPermissions()
+        viewModelScope.launch {
+            val s = preferences.settingsFlow.first()
+            UsageAlertReceiver.syncSchedule(
+                getApplication(),
+                s.dailyGoalAlertsEnabled || s.breakReminderEnabled
+            )
+            ContinuousSessionReceiver.sync(
+                getApplication(),
+                s.continuousAlertEnabled,
+                s.continuousAlertMinutes
+            )
+        }
     }
 
     fun onLauncherResumed() {
@@ -201,6 +215,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (report != _wellbeingReport.value) {
                 _wellbeingReport.value = report
             }
+            UsageAlertReceiver.checkAndNotify(getApplication())
             Log.d(TAG, "Wellbeing refreshed in ${System.currentTimeMillis() - start}ms")
         }
     }
@@ -211,6 +226,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // 1. Check active Focus Mode restriction
         if (focusState.value.isActive && app.packageName in distractingApps.value) {
             val remaining = FocusModeService.formatTimer(focusState.value.remainingSeconds)
+            if (settings.value.focusQuietRemindersEnabled) {
+                UsageAlertReceiver.postNotification(
+                    ctx,
+                    UsageAlertReceiver.NOTIF_FOCUS_QUIET_ID,
+                    "Stay focused · ${focusState.value.sessionLabel}",
+                    "${app.label} is paused. $remaining remaining in your focus session."
+                )
+            }
             val warning = Intent(ctx, LimitWarningActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(LimitWarningActivity.EXTRA_APP_LABEL, app.label)
@@ -419,6 +442,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateSettings(transform: (UserSettings) -> UserSettings) {
         viewModelScope.launch {
             preferences.updateSettings(transform)
+            val updated = preferences.settingsFlow.first()
+            UsageAlertReceiver.syncSchedule(
+                getApplication(),
+                updated.dailyGoalAlertsEnabled || updated.breakReminderEnabled
+            )
+            ContinuousSessionReceiver.sync(
+                getApplication(),
+                updated.continuousAlertEnabled,
+                updated.continuousAlertMinutes
+            )
         }
     }
 

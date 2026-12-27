@@ -50,6 +50,12 @@ class LessPhonePreferences(private val context: Context) {
         val AUTO_LAUNCH_SINGLE = booleanPreferencesKey("auto_launch_single")
         val STRICT_FOCUS_MODE = booleanPreferencesKey("strict_focus_mode")
         val DOUBLE_TAP_LOCK = booleanPreferencesKey("double_tap_lock")
+        val DAILY_GOAL_ALERTS = booleanPreferencesKey("daily_goal_alerts")
+        val BREAK_REMINDER_ENABLED = booleanPreferencesKey("break_reminder_enabled")
+        val BREAK_REMINDER_MINUTES = intPreferencesKey("break_reminder_minutes")
+        val FOCUS_QUIET_REMINDERS = booleanPreferencesKey("focus_quiet_reminders")
+        val CONTINUOUS_ALERT_ENABLED = booleanPreferencesKey("continuous_alert_enabled")
+        val CONTINUOUS_ALERT_MINUTES = intPreferencesKey("continuous_alert_minutes")
         val MINDFUL_PAUSE_APPS = stringSetPreferencesKey("mindful_pause_apps")
         val CUSTOM_LABELS_JSON = stringPreferencesKey("custom_labels_json")
         val RECENT_SEARCHES_JSON = stringPreferencesKey("recent_searches_json")
@@ -76,7 +82,13 @@ class LessPhonePreferences(private val context: Context) {
             mindfulDelaySeconds = prefs[Keys.MINDFUL_DELAY_SECONDS] ?: 5,
             autoLaunchSingleResult = prefs[Keys.AUTO_LAUNCH_SINGLE] ?: false,
             strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false,
-            doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false
+            doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false,
+            dailyGoalAlertsEnabled = prefs[Keys.DAILY_GOAL_ALERTS] ?: true,
+            breakReminderEnabled = prefs[Keys.BREAK_REMINDER_ENABLED] ?: false,
+            breakReminderMinutes = prefs[Keys.BREAK_REMINDER_MINUTES] ?: 60,
+            focusQuietRemindersEnabled = prefs[Keys.FOCUS_QUIET_REMINDERS] ?: true,
+            continuousAlertEnabled = prefs[Keys.CONTINUOUS_ALERT_ENABLED] ?: false,
+            continuousAlertMinutes = prefs[Keys.CONTINUOUS_ALERT_MINUTES] ?: 20
         )
     }
 
@@ -134,7 +146,13 @@ class LessPhonePreferences(private val context: Context) {
                 mindfulDelaySeconds = prefs[Keys.MINDFUL_DELAY_SECONDS] ?: 5,
                 autoLaunchSingleResult = prefs[Keys.AUTO_LAUNCH_SINGLE] ?: false,
                 strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false,
-                doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false
+                doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false,
+                dailyGoalAlertsEnabled = prefs[Keys.DAILY_GOAL_ALERTS] ?: true,
+                breakReminderEnabled = prefs[Keys.BREAK_REMINDER_ENABLED] ?: false,
+                breakReminderMinutes = prefs[Keys.BREAK_REMINDER_MINUTES] ?: 60,
+                focusQuietRemindersEnabled = prefs[Keys.FOCUS_QUIET_REMINDERS] ?: true,
+                continuousAlertEnabled = prefs[Keys.CONTINUOUS_ALERT_ENABLED] ?: false,
+                continuousAlertMinutes = prefs[Keys.CONTINUOUS_ALERT_MINUTES] ?: 20
             )
             val updated = transform(current)
             prefs[Keys.THEME_MODE] = updated.themeMode.name
@@ -155,6 +173,12 @@ class LessPhonePreferences(private val context: Context) {
             prefs[Keys.AUTO_LAUNCH_SINGLE] = updated.autoLaunchSingleResult
             prefs[Keys.STRICT_FOCUS_MODE] = updated.strictFocusMode
             prefs[Keys.DOUBLE_TAP_LOCK] = updated.doubleTapToLock
+            prefs[Keys.DAILY_GOAL_ALERTS] = updated.dailyGoalAlertsEnabled
+            prefs[Keys.BREAK_REMINDER_ENABLED] = updated.breakReminderEnabled
+            prefs[Keys.BREAK_REMINDER_MINUTES] = updated.breakReminderMinutes.coerceIn(15, 180)
+            prefs[Keys.FOCUS_QUIET_REMINDERS] = updated.focusQuietRemindersEnabled
+            prefs[Keys.CONTINUOUS_ALERT_ENABLED] = updated.continuousAlertEnabled
+            prefs[Keys.CONTINUOUS_ALERT_MINUTES] = updated.continuousAlertMinutes.coerceIn(5, 120)
         }
     }
 
