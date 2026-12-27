@@ -152,7 +152,7 @@ fun AppDrawerScreen(
                 onBack = onBack
             )
 
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 26.dp)) {
                 Spacer(modifier = Modifier.height(14.dp))
                 OutlinedTextField(
                     value = query,
@@ -265,7 +265,7 @@ fun AppDrawerScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .padding(start = 24.dp, end = if (availableLetters.isNotEmpty()) 6.dp else 24.dp)
+                        .padding(start = 28.dp, end = if (availableLetters.isNotEmpty()) 6.dp else 28.dp)
                 ) {
                     items(filtered, key = { it.packageName }) { app ->
                         val isFav = app.packageName in favouritesOrder
@@ -360,7 +360,7 @@ fun AppDrawerScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxHeight()
-                            .padding(end = 10.dp, top = 4.dp, bottom = 12.dp),
+                            .padding(end = 18.dp, top = 4.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.SpaceEvenly,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

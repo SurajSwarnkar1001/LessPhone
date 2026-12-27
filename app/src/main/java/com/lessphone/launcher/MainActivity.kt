@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lessphone.launcher.data.model.LessPhoneScreen
 import com.lessphone.launcher.data.model.SwipeGestureAction
+import com.lessphone.launcher.service.LessPhoneLockService
 import com.lessphone.launcher.ui.screens.AppDrawerScreen
 import com.lessphone.launcher.ui.screens.AppLimitsScreen
 import com.lessphone.launcher.ui.screens.FocusModeScreen
@@ -106,7 +107,12 @@ class MainActivity : ComponentActivity() {
                                 viewModel.navigateTo(LessPhoneScreen.APP_DRAWER)
                             },
                             onOpenClock = { viewModel.openClockApp() },
-                            onOpenCalendar = { viewModel.openCalendarApp() }
+                            onOpenCalendar = { viewModel.openCalendarApp() },
+                            onDoubleTapLock = {
+                                if (!LessPhoneLockService.lockScreen()) {
+                                    openAccessibilitySettings()
+                                }
+                            }
                         )
                     }
 
@@ -202,15 +208,18 @@ class MainActivity : ComponentActivity() {
                     LessPhoneScreen.SETTINGS -> {
                         val wellbeingReport by viewModel.wellbeingReport.collectAsStateWithLifecycle()
                         val notificationAccessEnabled by viewModel.notificationAccessEnabled.collectAsStateWithLifecycle()
+                        val lockServiceEnabled by viewModel.lockServiceEnabled.collectAsStateWithLifecycle()
 
                         SettingsScreen(
                             settings = settings,
                             hasUsagePermission = wellbeingReport.hasPermission,
                             hasNotificationAccess = notificationAccessEnabled,
+                            hasLockServiceAccess = lockServiceEnabled,
                             onUpdateSettings = { viewModel.updateSettings(it) },
                             onOpenHomeSettings = { openDefaultHomeSettings() },
                             onOpenUsageSettings = { openUsageAccessSettings() },
                             onOpenNotificationSettings = { openNotificationListenerSettings() },
+                            onOpenAccessibilitySettings = { openAccessibilitySettings() },
                             onOpenOwnAppInfo = { viewModel.openOwnAppInfo() },
                             onBack = { viewModel.navigateTo(LessPhoneScreen.HOME) }
                         )
@@ -275,6 +284,12 @@ class MainActivity : ComponentActivity() {
     private fun openNotificationListenerSettings() {
         runCatching {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
     }
 

@@ -3,6 +3,7 @@ package com.lessphone.launcher.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.lessphone.launcher.data.model.AppThemeMode
 import com.lessphone.launcher.data.model.SwipeGestureAction
@@ -37,31 +41,35 @@ fun SettingsScreen(
     settings: UserSettings,
     hasUsagePermission: Boolean,
     hasNotificationAccess: Boolean,
+    hasLockServiceAccess: Boolean,
     onUpdateSettings: ((UserSettings) -> UserSettings) -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenUsageSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
     onOpenOwnAppInfo: () -> Unit,
     onBack: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        MinimalTopBar(
-            title = "Settings",
-            subtitle = "Personalization & permissions",
-            onBack = onBack
-        )
+        Column(modifier = Modifier.fillMaxSize().widthIn(max = 640.dp)) {
+            MinimalTopBar(
+                title = "Settings",
+                subtitle = "Personalization & permissions",
+                onBack = onBack
+            )
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 28.dp)
+            ) {
             item {
                 SectionLabel("Theme")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,6 +156,12 @@ fun SettingsScreen(
                     title = "Show daily screen goal on Home",
                     checked = settings.showGoalOnHome,
                     onCheckedChange = { v -> onUpdateSettings { it.copy(showGoalOnHome = v) } }
+                )
+                MinimalToggleRow(
+                    title = "Double-tap empty space to lock",
+                    subtitle = "Turns off screen using minimal Accessibility action (preserves fingerprint unlock).",
+                    checked = settings.doubleTapToLock,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(doubleTapToLock = v) } }
                 )
             }
 
@@ -243,6 +257,12 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 0.5.dp)
                 PermissionActionRow(
+                    title = "Double-Tap Lock (Accessibility)",
+                    status = if (hasLockServiceAccess) "Granted" else "Optional · Tap to grant",
+                    onClick = onOpenAccessibilitySettings
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 0.5.dp)
+                PermissionActionRow(
                     title = "Unlock Restricted Settings",
                     status = "Open App Info",
                     onClick = onOpenOwnAppInfo
@@ -250,14 +270,35 @@ fun SettingsScreen(
             }
 
             item {
+                val uriHandler = LocalUriHandler.current
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "LessPhone v1.1.3 · Designed for OnePlus 12R",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "LessPhone v1.1.6 · Designed for OnePlus 12R",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Built by ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Suraj Swarnkar",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                textDecoration = TextDecoration.Underline
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri("https://www.linkedin.com/in/suraj-swarnkar-596b3820b/")
+                            }
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(32.dp))
             }
+        }
         }
     }
 }

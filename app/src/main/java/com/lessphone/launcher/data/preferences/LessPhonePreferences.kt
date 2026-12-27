@@ -49,6 +49,7 @@ class LessPhonePreferences(private val context: Context) {
         val MINDFUL_DELAY_SECONDS = intPreferencesKey("mindful_delay_seconds")
         val AUTO_LAUNCH_SINGLE = booleanPreferencesKey("auto_launch_single")
         val STRICT_FOCUS_MODE = booleanPreferencesKey("strict_focus_mode")
+        val DOUBLE_TAP_LOCK = booleanPreferencesKey("double_tap_lock")
         val MINDFUL_PAUSE_APPS = stringSetPreferencesKey("mindful_pause_apps")
         val CUSTOM_LABELS_JSON = stringPreferencesKey("custom_labels_json")
         val RECENT_SEARCHES_JSON = stringPreferencesKey("recent_searches_json")
@@ -74,7 +75,8 @@ class LessPhonePreferences(private val context: Context) {
             dailyScreenTimeGoalMinutes = prefs[Keys.DAILY_GOAL_MINUTES] ?: 120,
             mindfulDelaySeconds = prefs[Keys.MINDFUL_DELAY_SECONDS] ?: 5,
             autoLaunchSingleResult = prefs[Keys.AUTO_LAUNCH_SINGLE] ?: false,
-            strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false
+            strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false,
+            doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false
         )
     }
 
@@ -131,7 +133,8 @@ class LessPhonePreferences(private val context: Context) {
                 dailyScreenTimeGoalMinutes = prefs[Keys.DAILY_GOAL_MINUTES] ?: 120,
                 mindfulDelaySeconds = prefs[Keys.MINDFUL_DELAY_SECONDS] ?: 5,
                 autoLaunchSingleResult = prefs[Keys.AUTO_LAUNCH_SINGLE] ?: false,
-                strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false
+                strictFocusMode = prefs[Keys.STRICT_FOCUS_MODE] ?: false,
+                doubleTapToLock = prefs[Keys.DOUBLE_TAP_LOCK] ?: false
             )
             val updated = transform(current)
             prefs[Keys.THEME_MODE] = updated.themeMode.name
@@ -151,6 +154,7 @@ class LessPhonePreferences(private val context: Context) {
             prefs[Keys.MINDFUL_DELAY_SECONDS] = updated.mindfulDelaySeconds.coerceIn(3, 15)
             prefs[Keys.AUTO_LAUNCH_SINGLE] = updated.autoLaunchSingleResult
             prefs[Keys.STRICT_FOCUS_MODE] = updated.strictFocusMode
+            prefs[Keys.DOUBLE_TAP_LOCK] = updated.doubleTapToLock
         }
     }
 

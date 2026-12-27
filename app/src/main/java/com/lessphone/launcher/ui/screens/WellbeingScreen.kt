@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,13 +45,15 @@ fun WellbeingScreen(
     onOpenOwnAppInfo: () -> Unit,
     onRefresh: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter
     ) {
+    Column(modifier = Modifier.fillMaxSize().widthIn(max = 640.dp)) {
         MinimalTopBar(
             title = "Wellbeing",
             subtitle = "Screen time & usage insights",
@@ -66,7 +69,7 @@ fun WellbeingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 28.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -106,8 +109,7 @@ fun WellbeingScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            return
-        }
+        } else {
 
         val maxWeekly = (report.weeklySummaries.maxOfOrNull { it.totalMillis } ?: 1L).coerceAtLeast(1L)
         val maxApp = (report.todayApps.maxOfOrNull { it.durationMillis } ?: 1L).coerceAtLeast(1L)
@@ -115,7 +117,7 @@ fun WellbeingScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 26.dp)
         ) {
             item {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -271,6 +273,8 @@ fun WellbeingScreen(
 
             item { Spacer(modifier = Modifier.height(28.dp)) }
         }
+        }
+    }
     }
 }
 
