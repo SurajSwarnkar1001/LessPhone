@@ -3,6 +3,7 @@ package com.lessphone.launcher.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -48,24 +50,26 @@ fun SettingsScreen(
     onOpenOwnAppInfo: () -> Unit,
     onBack: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        MinimalTopBar(
-            title = "Settings",
-            subtitle = "Personalization & permissions",
-            onBack = onBack
-        )
+        Column(modifier = Modifier.fillMaxSize().widthIn(max = 640.dp)) {
+            MinimalTopBar(
+                title = "Settings",
+                subtitle = "Personalization & permissions",
+                onBack = onBack
+            )
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 28.dp)
+            ) {
             item {
                 SectionLabel("Theme")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,7 +274,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "LessPhone v1.1.5 · Designed for OnePlus 12R",
+                        text = "LessPhone v1.1.6 · Designed for OnePlus 12R",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -294,6 +298,7 @@ fun SettingsScreen(
                 }
                 Spacer(modifier = Modifier.height(32.dp))
             }
+        }
         }
     }
 }

@@ -66,7 +66,7 @@ A personal, distraction-free, typography-based Android HOME launcher built with 
 - **Direct Setup Shortcuts** — Default Home Launcher, Usage Access, Notification Access, Double-Tap Lock (Accessibility), and **Unlock Restricted Settings (App Info)**.
 - **Responsive Tablet Layout** — Centered max-width layout on wide/tablet screens.
 
-### 8. Performance & Stability (`v1.1.1`–`v1.1.5`)
+### 8. Performance & Stability (`v1.1.1`–`v1.1.6`)
 - **Smooth Launcher Resume** — `excludeFromRecents="true"`, `alwaysRetainTaskState="true"`, `configChanges`, throttled `onResume` refreshes on `Dispatchers.IO`, `collectAsStateWithLifecycle()`, opaque `#000000` window background (`windowShowWallpaper="false"`), and lightweight Home `Column` layout.
 - **Minified Release APK (`R8` + `shrinkResources`)** — Compact **`~1.28 MB`** release build (down from `9.2 MB` debug) for fast startup and smooth 120Hz rendering on OnePlus 12R.
 
@@ -132,4 +132,4 @@ See [SECURITY.md](SECURITY.md) for details on permissions, local-only data handl
 
 ## Creator
 
-Built by **[Suraj Swarnkar](https://www.linkedin.com/in/suraj-swarnkar-596b3820b/)** · Personal project (`v1.1.5`)
+Built by **[Suraj Swarnkar](https://www.linkedin.com/in/suraj-swarnkar-596b3820b/)** · Personal project (`v1.1.6`)

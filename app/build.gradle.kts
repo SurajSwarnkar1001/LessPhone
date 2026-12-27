@@ -12,14 +12,14 @@ android {
         applicationId = "com.lessphone.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1.5"
+        versionCode = 8
+        versionName = "1.1.6"
 
         vectorDrawables {
             useSupportLibrary = true
         }
     }
-`
+
     buildTypes {
         release {
             isMinifyEnabled = true

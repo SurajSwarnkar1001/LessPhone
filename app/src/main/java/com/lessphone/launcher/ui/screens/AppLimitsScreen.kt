@@ -3,6 +3,7 @@ package com.lessphone.launcher.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -56,13 +58,15 @@ fun AppLimitsScreen(
         wellbeingReport.todayApps.associate { it.packageName to it.durationMillis }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter
     ) {
+    Column(modifier = Modifier.fillMaxSize().widthIn(max = 640.dp)) {
         MinimalTopBar(
             title = "App Limits",
             subtitle = "Daily budgets & gentle reminders",
@@ -72,7 +76,7 @@ fun AppLimitsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 26.dp)
         ) {
             if (!wellbeingReport.hasPermission) {
                 item {
@@ -170,6 +174,7 @@ fun AppLimitsScreen(
 
             item { Spacer(modifier = Modifier.height(28.dp)) }
         }
+    }
     }
 
     editingApp?.let { app ->
