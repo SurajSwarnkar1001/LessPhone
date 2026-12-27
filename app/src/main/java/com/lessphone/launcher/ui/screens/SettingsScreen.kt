@@ -179,6 +179,70 @@ fun SettingsScreen(
                     checked = settings.strictFocusMode,
                     onCheckedChange = { v -> onUpdateSettings { it.copy(strictFocusMode = v) } }
                 )
+                MinimalToggleRow(
+                    title = "Focus Mode quiet reminders",
+                    subtitle = "Sends a gentle notification if you tap a distracting app during focus.",
+                    checked = settings.focusQuietRemindersEnabled,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(focusQuietRemindersEnabled = v) } }
+                )
+                MinimalToggleRow(
+                    title = "Daily screen time goal alerts",
+                    subtitle = "Notifies at 80% and 100% of your daily goal (needs Usage Access).",
+                    checked = settings.dailyGoalAlertsEnabled,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(dailyGoalAlertsEnabled = v) } }
+                )
+                MinimalToggleRow(
+                    title = "Overuse / break reminders",
+                    subtitle = "Gentle reminder at each screen-time milestone today.",
+                    checked = settings.breakReminderEnabled,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(breakReminderEnabled = v) } }
+                )
+                if (settings.breakReminderEnabled) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Break reminder interval · every ${settings.breakReminderMinutes} min",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(30, 45, 60, 90).forEach { mins ->
+                            MinimalChip(
+                                label = "${mins}m",
+                                selected = settings.breakReminderMinutes == mins,
+                                onClick = { onUpdateSettings { it.copy(breakReminderMinutes = mins) } },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                MinimalToggleRow(
+                    title = "Nonstop usage alert",
+                    subtitle = "Notifies if you use your phone continuously without turning off the screen.",
+                    checked = settings.continuousAlertEnabled,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(continuousAlertEnabled = v) } }
+                )
+                if (settings.continuousAlertEnabled) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Alert after nonstop · ${settings.continuousAlertMinutes} min",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(10, 20, 30, 45, 60).forEach { mins ->
+                            MinimalChip(
+                                label = "${mins}m",
+                                selected = settings.continuousAlertMinutes == mins,
+                                onClick = { onUpdateSettings { it.copy(continuousAlertMinutes = mins) } },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Mindful Pause delay · ${settings.mindfulDelaySeconds}s",
@@ -274,7 +338,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "LessPhone v1.1.6 · Designed for OnePlus 12R",
+                        text = "LessPhone v1.2.1 · Designed for OnePlus 12R",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -47,7 +47,13 @@ data class UserSettings(
     val mindfulDelaySeconds: Int = 5,
     val autoLaunchSingleResult: Boolean = false,
     val strictFocusMode: Boolean = false,
-    val doubleTapToLock: Boolean = false
+    val doubleTapToLock: Boolean = false,
+    val dailyGoalAlertsEnabled: Boolean = true,
+    val breakReminderEnabled: Boolean = false,
+    val breakReminderMinutes: Int = 60,
+    val focusQuietRemindersEnabled: Boolean = true,
+    val continuousAlertEnabled: Boolean = false,
+    val continuousAlertMinutes: Int = 20
 )
 
 data class FocusSessionRecord(

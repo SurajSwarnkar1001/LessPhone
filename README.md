@@ -41,7 +41,14 @@ A personal, distraction-free, typography-based Android HOME launcher built with 
 - **Foreground Countdown Notification** — Keeps your active timer visible with a quick **End Session** action.
 - **Distracting Apps List** — Selected apps are paused with a reminder when launched from LessPhone during an active session.
 - **Strict Focus Mode** *(Setting)* — Requires a 5-second cooldown confirmation before ending a session early.
+- **Focus Mode Quiet Reminders** *(Setting)* — Gentle notification if you tap a distracting app during an active focus session.
 - **Session Stats & History** — Tracks completed sessions, total focus time, and recent session logs.
+
+### 5b. Smart Usage Notifications (`v1.2.0`–`v1.2.1`)
+- **Daily Screen Time Goal Alerts** — Notifies once at **80%** and **100%** of your daily screen-time goal.
+- **Overuse / Break Reminders** — Optional milestone notification every **30 / 45 / 60 / 90 min** of daily screen time.
+- **Nonstop Usage Alert** — Optional continuous screen-on session alert (**10 / 20 / 30 / 45 / 60 min**); resets cleanly when the screen turns off for > 30s.
+- **Ultra-Low Battery Scheduling** — Uses inexact `AlarmManager` checks (only while the screen is on) instead of a persistent background service.
 
 ### 6. App Limits *(Requires optional Usage Access)*
 - **Per-App Daily Budgets** — `5–180 min/day` slider per app.
@@ -132,4 +139,4 @@ See [SECURITY.md](SECURITY.md) for details on permissions, local-only data handl
 
 ## Creator
 
-Built by **[Suraj Swarnkar](https://www.linkedin.com/in/suraj-swarnkar-596b3820b/)** · Personal project (`v1.1.6`)
+Built by **[Suraj Swarnkar](https://www.linkedin.com/in/suraj-swarnkar-596b3820b/)** · Personal project (`v1.2.1`)
